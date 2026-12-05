@@ -1,0 +1,6 @@
+{
+  "name": "PHUCRUBIKWEB",
+  "description": "PHUCRUBIKWEB — Nền tảng học giải Rubik 3x3, công thức CFOP, Rubik Timer chuẩn WCA, bảng xếp hạng, ví thành viên và tổ chức thi đấu chuyên nghiệp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

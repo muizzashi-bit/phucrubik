@@ -1,0 +1,482 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account metadata and status",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["ACTIVE", "LOCKED"] },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "email", "status", "role", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public speedcuber profile and aggregate statistics for leaderboard",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "currentPlanId": { "type": "string", "maxLength": 64 },
+        "currentPlanName": { "type": "string", "maxLength": 64 },
+        "membershipEndMs": { "type": "number" },
+        "totalSolves": { "type": "number" },
+        "bestSingleMs": { "type": "number" },
+        "bestAo5Ms": { "type": "number" },
+        "bestAo12Ms": { "type": "number" },
+        "improvementMs": { "type": "number" },
+        "bestSingleDateMs": { "type": "number" },
+        "bestAo5DateMs": { "type": "number" },
+        "bestAo12DateMs": { "type": "number" },
+        "completedLessonsCount": { "type": "number" },
+        "joinedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "totalSolves", "joinedAtMs", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Firebase Admin UID mapping",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Membership subscription plan definition in VND",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "priceVnd": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "tierLevel": { "type": "number" },
+        "color": { "type": "string", "maxLength": 32 },
+        "icon": { "type": "string", "maxLength": 32 },
+        "isActive": { "type": "boolean" },
+        "isDefault": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "name", "priceVnd", "durationDays", "tierLevel", "isActive", "updatedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Active or past membership subscription assigned to a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planCode": { "type": "string", "maxLength": 32 },
+        "planName": { "type": "string", "maxLength": 64 },
+        "tierLevel": { "type": "number" },
+        "priceVnd": { "type": "number" },
+        "startDateMs": { "type": "number" },
+        "endDateMs": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "CANCELLED"] },
+        "grantedByAdmin": { "type": "boolean" },
+        "grantedByName": { "type": "string", "maxLength": 64 },
+        "grantReason": { "type": "string", "maxLength": 200 },
+        "walletTxId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "planId", "planName", "tierLevel", "priceVnd", "startDateMs", "endDateMs", "status", "grantedByAdmin", "createdAt", "updatedAt"]
+    },
+    "WalletBalance": {
+      "title": "WalletBalance",
+      "description": "User internal VND wallet balance summary",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "balance": { "type": "number" },
+        "totalDeposited": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balance", "totalDeposited", "totalSpent", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable wallet transaction ledger entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["DEPOSIT", "PURCHASE", "ADMIN_CREDIT", "ADMIN_DEBIT", "ADMIN_ADJUST"] },
+        "amount": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "description": { "type": "string", "maxLength": 240 },
+        "referenceCode": { "type": "string", "maxLength": 64 },
+        "planId": { "type": "string", "maxLength": 64 },
+        "adminId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "amount", "balanceAfter", "description", "createdAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Bank transfer deposit request pending admin verification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "amount": { "type": "number" },
+        "transactionCode": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[A-Z0-9_\\-]+$" },
+        "transferContent": { "type": "string", "maxLength": 128 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountNumber": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "userConfirmedTransfer": { "type": "boolean" },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amount", "transactionCode", "transferContent", "status", "userConfirmedTransfer", "createdAt", "updatedAt"]
+    },
+    "BankSettings": {
+      "title": "BankSettings",
+      "description": "Admin-managed bank transfer configuration for wallet top-ups",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "accountHolder": { "type": "string", "maxLength": 120 },
+        "accountNumber": { "type": "string", "maxLength": 64 },
+        "branch": { "type": "string", "maxLength": 120 },
+        "qrCodeUrl": { "type": "string", "maxLength": 500 },
+        "transferPrefix": { "type": "string", "maxLength": 40 },
+        "instructions": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "bankName", "accountHolder", "accountNumber", "transferPrefix", "instructions", "updatedAt"]
+    },
+    "TimerSession": {
+      "title": "TimerSession",
+      "description": "3x3 speedcubing timer session container",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "cubeType": { "type": "string", "enum": ["3x3x3"] },
+        "solveCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "cubeType", "solveCount", "createdAt", "updatedAt"]
+    },
+    "TimerSolve": {
+      "title": "TimerSolve",
+      "description": "Single 3x3 solve record with scramble, raw time, and penalty",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "solveIndex": { "type": "number" },
+        "rawTimeMs": { "type": "number" },
+        "effectiveTimeMs": { "type": "number" },
+        "penalty": { "type": "string", "enum": ["OK", "+2", "DNF"] },
+        "scramble": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "inspectionUsedMs": { "type": "number" },
+        "recordedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "sessionId", "solveIndex", "rawTimeMs", "effectiveTimeMs", "penalty", "scramble", "recordedAtMs", "createdAt"]
+    },
+    "ScrambleHistory": {
+      "title": "ScrambleHistory",
+      "description": "Generated 3x3 scramble log entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scramble": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "cubeType": { "type": "string", "enum": ["3x3x3"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "scramble", "cubeType", "createdAt"]
+    },
+    "LearningCourse": {
+      "title": "LearningCourse",
+      "description": "Rubik 3x3 learning tier metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "string", "enum": ["BEGINNER", "CFOP", "ADVANCED"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "requiredTier": { "type": "number" },
+        "orderIndex": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "level", "title", "requiredTier", "orderIndex", "updatedAt"]
+    },
+    "LearningLesson": {
+      "title": "LearningLesson",
+      "description": "Individual 3x3 Rubik lesson with formula and step simulation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "string", "enum": ["BEGINNER", "CFOP", "ADVANCED"] },
+        "category": { "type": "string", "maxLength": 40 },
+        "orderIndex": { "type": "number" },
+        "title": { "type": "string", "maxLength": 140 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "explanation": { "type": "string", "maxLength": 4000 },
+        "formula": { "type": "string", "maxLength": 160 },
+        "setupMoves": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "requiredTier": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "level", "category", "orderIndex", "title", "explanation", "requiredTier", "isPublished", "updatedAt"]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "User completion status for a 3x3 lesson",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lessonId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "completed": { "type": "boolean" },
+        "completedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "lessonId", "completed", "updatedAt"]
+    },
+    "AlgorithmItem": {
+      "title": "AlgorithmItem",
+      "description": "CFOP 3x3 algorithm entry (F2L, OLL, PLL)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["CROSS", "F2L", "OLL", "PLL"] },
+        "code": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 80 },
+        "groupName": { "type": "string", "maxLength": 64 },
+        "algorithm": { "type": "string", "maxLength": 160 },
+        "setupMoves": { "type": "string", "maxLength": 160 },
+        "recognitionTip": { "type": "string", "maxLength": 300 },
+        "requiredTier": { "type": "number" },
+        "orderIndex": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "code", "name", "algorithm", "requiredTier", "orderIndex", "updatedAt"]
+    },
+    "Competition": {
+      "title": "Competition",
+      "description": "Rubik 3x3 competition event managed by Business Elite or Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 160 },
+        "eventType": { "type": "string", "enum": ["Rubik 3x3"] },
+        "chiefJudge": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["UPCOMING", "ONGOING", "COMPLETED"] },
+        "participantCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "organizerId", "name", "eventDate", "location", "eventType", "chiefJudge", "status", "participantCount", "createdAt", "updatedAt"]
+    },
+    "CompetitionParticipant": {
+      "title": "CompetitionParticipant",
+      "description": "Competitor entry and 5-attempt WCA results for a 3x3 competition",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "judgeName": { "type": "string", "maxLength": 80 },
+        "roundName": { "type": "string", "maxLength": 40 },
+        "solvesMs": { "type": "array" },
+        "penalties": { "type": "array" },
+        "bestSingleMs": { "type": "number" },
+        "ao5Ms": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "competitionId", "organizerId", "candidateCode", "fullName", "updatedAt"]
+    },
+    "ScoreSheet": {
+      "title": "ScoreSheet",
+      "description": "Generated RUBIK TIMER PDF score sheet batch metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "ticketCount": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "competitionId", "organizerId", "title", "ticketCount", "pageCount", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Targeted or broadcast notification message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "audience": { "type": "string", "enum": ["ALL", "USER", "EXPIRING", "EXPIRED", "PLAN"] },
+        "targetPlanId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 600 },
+        "type": { "type": "string", "enum": ["INFO", "SUCCESS", "WARNING", "ALERT"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "audience", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Audit log of administrative actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "adminLabel": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminUid", "adminLabel", "action", "details", "createdAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Global platform configuration and seed sentinel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "siteName": { "type": "string", "maxLength": 64 },
+        "timezone": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "maxLength": 16 },
+        "seededDefaultPlans": { "type": "boolean" },
+        "seededDefaultContent": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "siteName", "timezone", "currency", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records (email, status, role)"
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public speedcuber profile and leaderboard statistics"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized Firebase Admin accounts"
+    },
+    "/membershipPlans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Membership plans (PRO, PREMIUM, SUPER PREMIUM, BUSINESS ELITE, and custom plans)"
+    },
+    "/memberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/UserMembership" },
+      "description": "User subscription records with start/end timestamps"
+    },
+    "/walletBalances/{userId}": {
+      "schema": { "$ref": "#/entities/WalletBalance" },
+      "description": "User internal VND wallet balances"
+    },
+    "/walletTransactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Wallet ledger entries"
+    },
+    "/paymentRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Bank transfer top-up requests"
+    },
+    "/bankSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/BankSettings" },
+      "description": "Admin-configurable bank transfer settings"
+    },
+    "/timerSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TimerSession" },
+      "description": "3x3 timer sessions"
+    },
+    "/timerSolves/{solveId}": {
+      "schema": { "$ref": "#/entities/TimerSolve" },
+      "description": "Individual 3x3 timer solves"
+    },
+    "/scrambleHistory/{scrambleId}": {
+      "schema": { "$ref": "#/entities/ScrambleHistory" },
+      "description": "Generated 3x3 scramble history"
+    },
+    "/learningCourses/{courseId}": {
+      "schema": { "$ref": "#/entities/LearningCourse" },
+      "description": "3x3 Rubik learning course tiers"
+    },
+    "/learningLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/LearningLesson" },
+      "description": "3x3 Rubik lessons"
+    },
+    "/learningProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LearningProgress" },
+      "description": "User lesson completion tracking"
+    },
+    "/algorithms/{algorithmId}": {
+      "schema": { "$ref": "#/entities/AlgorithmItem" },
+      "description": "3x3 CFOP algorithms (Cross, F2L, OLL, PLL)"
+    },
+    "/competitions/{competitionId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "3x3 competitions"
+    },
+    "/competitionParticipants/{participantId}": {
+      "schema": { "$ref": "#/entities/CompetitionParticipant" },
+      "description": "3x3 competition contestants and 5-attempt records"
+    },
+    "/scoreSheets/{sheetId}": {
+      "schema": { "$ref": "#/entities/ScoreSheet" },
+      "description": "Generated RUBIK TIMER A4 PDF score sheets"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User and system notifications"
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Audit log for admin operations"
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSetting" },
+      "description": "Global platform configuration"
+    }
+  }
+}

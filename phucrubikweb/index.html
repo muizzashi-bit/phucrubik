@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      window.addEventListener(
+        'error',
+        function (event) {
+          if (event && typeof event.filename === 'string' && event.filename.indexOf('chrome-extension://') === 0) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        },
+        true
+      );
+    </script>
+    <title>PHUCRUBIKWEB — Learn. Practice. Master The Cube.</title>
+    <meta name="description" content="Nền tảng học giải Rubik 3x3 chuyên nghiệp: CFOP, F2L, OLL, PLL, Rubik Timer chuẩn xác, thống kê Ao5/Ao12/Ao50/Ao100, bảng xếp hạng và xuất phiếu thi PDF." />
+    <meta property="og:title" content="PHUCRUBIKWEB — Learn. Practice. Master The Cube." />
+    <meta property="og:description" content="Chinh phục Rubik 3x3 từ những bước cơ bản đến kỹ thuật Speedcubing chuyên nghiệp." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-violet-200 selection:text-slate-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
